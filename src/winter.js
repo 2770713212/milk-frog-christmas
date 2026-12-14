@@ -35,7 +35,7 @@ function greeting(ctx,w,h){
   ctx.restore()
 }
 const palettes=['#ffcd62','#ff8099','#a0fff5','#c49bff','#ffecc0']
-export function winter(sky,snow){
+export function winter(sky,snow,effects){
   const back=sky.getContext('2d'),front=snow.getContext('2d')
   const plate=document.createElement('canvas'),paint=plate.getContext('2d')
   const sources=['village','portrait'].map(name=>{
@@ -83,10 +83,11 @@ export function winter(sky,snow){
       flares.push({x:x*w,y:h*(.11+rand()*.34),t:-.38*j})
     }
   }
-  function draw(t,dt,zoom=1){
-    const hide=w/h<1.08&&zoom>1.14
+  function draw(t,dt,zoom=1,editing=false){
+    const hide=editing||(w/h<1.08&&zoom>1.14)
     if(hide!==hideGreeting){hideGreeting=hide;drawPlate()}
     back.drawImage(plate,0,0,w,h);front.clearRect(0,0,w,h)
+    effects.behind(back,t,w,h)
     back.save();front.save()
     back.globalCompositeOperation=front.globalCompositeOperation='lighter'
     for(const [u,v,d,a] of flakes){
@@ -135,6 +136,14 @@ export function winter(sky,snow){
       glow(ctx,x,y,5,s.color,(1-p)*.75)
     }
     back.restore();front.restore()
+    effects.front(front,t,w,h)
   }
-  return {resize,draw,fireworks,tap:(x,y)=>pop(x,y,38,front,'#ffcf6a')}
+  function moonHit(x,y){
+    const portrait=w/h<.91,img=sources[+portrait]
+    if(!img.naturalWidth)return false
+    const span=Math.max(w,Math.min(h*img.width/img.height,w*(portrait?1.12:1.25)))
+    const cx=w*.5+span*(portrait?.347:.294),cy=h*(portrait?.143:.225)
+    return Math.hypot(x-cx,y-cy)<Math.max(26,Math.min(span*.066,h*.067))
+  }
+  return {resize,draw,fireworks,moonHit,tap:(x,y)=>pop(x,y,38,front,'#ffcf6a')}
 }

@@ -1,4 +1,7 @@
 import * as T from 'three'
+import {wardrobe} from './wardrobe'
+import {village} from './village'
+import {discoveries,surprise} from './secrets'
 import {buildScene} from './model'
 import {winter} from './winter'
 import {setupPhotos} from './photos'
@@ -11,7 +14,7 @@ function notify(msg){
   el.textContent=msg;el.classList.add('show')
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2800)
 }
-const fx=winter(sky,snow)
+const effects=surprise(),fx=winter(sky,snow,effects)
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(30,1,.1,60)
 const context=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'high-performance'})
 if(!context){
@@ -23,9 +26,19 @@ if(!context){
   throw new Error('WebGL2 unavailable')
 }
 const renderer=new T.WebGLRenderer({canvas,context,alpha:true,antialias:true})
-const {root,lights,top,eyes,heart,contact}=buildScene(scene)
+const model=buildScene(scene),{root,top,eyes,heart,contact,decor}=model
+const town=village(scene),quest=discoveries()
 let time=0,last=0,yaw=-.132,angle=yaw,zoom=1,scale=1,auto=false,jump=-10,photos
+const closet=wardrobe(model,renderer,quest.unlocked,notify,()=>{jump=time})
 const pointers=new Map()
+let targetLift=0,targetLeft=0,lift=0,left=0,dance=-20,centerY=0
+const tray=matchMedia('(max-width:1100px),(max-height:760px)')
+function frameOutfit(){
+  const open=!$('#wardrobe').hidden
+  targetLift=open&&tray.matches&&innerHeight>510?Math.max(0,111-innerHeight*.047):0
+  targetLeft=open&&innerHeight<=510?innerWidth*.2:0
+}
+new MutationObserver(frameOutfit).observe($('#wardrobe'),{attributes:true,attributeFilter:['hidden']})
 function resize(){
   const w=innerWidth,h=innerHeight,ratio=Math.min(devicePixelRatio,2,Math.sqrt(3900000/(w*h)))
   renderer.setPixelRatio(ratio);renderer.setSize(w,h,false)
@@ -33,10 +46,13 @@ function resize(){
   const compact=w/h<1.08
   const height=Math.max(100,Math.min(compact?h*.588:h*.746,w*1.17,h-(compact?200:h<=510?106:166)))
   const center=compact?.516:h<=510?.433:Math.min(.457,.5-42/h)
+  centerY=(.5-center)*h
   camera.position.set(0,4.46,16)
   camera.lookAt(0,3.15,0)
   camera.fov=T.MathUtils.radToDeg(2*Math.atan(6.64*h/(2*height*camera.position.distanceTo(new T.Vector3(0,3.15,0)))))
-  camera.setViewOffset(w,h,0,(.5-center)*h,w,h)
+  camera.setViewOffset(w,h,0,centerY,w,h)
+  town.resize(6.64*w/height)
+  frameOutfit()
   camera.updateProjectionMatrix()
 }
 resize();window.addEventListener('resize',resize)
@@ -92,14 +108,36 @@ canvas.onpointermove=e=>{
   else{rotate(false);yaw+=dx*5/Math.min(innerWidth,innerHeight)}
 }
 canvas.onpointercancel=e=>pointers.delete(e.pointerId)
+function pick(x,y){
+  const ray=new T.Raycaster()
+  ray.setFromCamera({x:2*x/innerWidth-1,y:1-2*y/innerHeight},camera)
+  const hit=ray.intersectObject(scene,true).find(({object})=>{
+    if(!object.isMesh||object.material.map&&object.material.transparent)return false
+    for(let p=object;p;p=p.parent)if(!p.visible)return false
+    return true
+  })
+  for(let o=hit?.object;o;o=o.parent){
+    const {photo,secret,charm}=o.userData
+    if(photo!=null)return {photo}
+    if(secret)return {secret}
+    if(charm!=null)return {charm}
+    if(o===root)return {frog:true}
+  }
+  return fx.moonHit(x,y)?{secret:'moon'}:{}
+}
 canvas.onpointerup=e=>{
   pointers.delete(e.pointerId)
   if(moved)return
-  const ray=new T.Raycaster()
-  ray.setFromCamera({x:2*e.clientX/innerWidth-1,y:1-2*e.clientY/innerHeight},camera)
-  const hit=ray.intersectObject(root,true).find(o=>o.object.isMesh)
-  if(hit?.object.userData.photo!=null){photos?.open(hit.object.userData.photo);return}
-  if(hit)jump=time
+  const hit=pick(e.clientX,e.clientY)
+  if(hit.photo!=null){photos?.open(hit.photo);return}
+  if(hit.charm!=null){rotate(false);closet.cycle(hit.charm)}
+  if(hit.frog)jump=time
+  if(hit.secret){
+    if(hit.secret==='wish'){dance=time;jump=time}
+    effects.trigger(hit.secret,time,e.clientX,e.clientY)
+    town.trigger(hit.secret)
+    quest.find(hit.secret,closet,notify)
+  }
   fx.tap(e.clientX,e.clientY)
 }
 canvas.onwheel=e=>{e.preventDefault();zoom=limit(zoom*Math.exp(-.001*e.deltaY))}
@@ -115,11 +153,17 @@ function draw(now){
   if(auto)yaw+=dt*.47
   angle=T.MathUtils.damp(angle,yaw,12,dt)
   scale=T.MathUtils.damp(scale,zoom,9,dt)
-  camera.zoom=scale;camera.updateProjectionMatrix()
+  lift=T.MathUtils.damp(lift,targetLift,12,dt)
+  left=T.MathUtils.damp(left,targetLeft,12,dt)
+  const view=camera.view
+  view.offsetY=centerY+lift
+  view.offsetX=left
+  camera.zoom=scale*(1-lift/Math.max(700,innerHeight));camera.updateProjectionMatrix()
   const phase=Math.min((time-jump)/.69,1)
   root.position.y=(innerHeight<510?.23:.48)*Math.sin(Math.PI*phase)
   root.rotation.y=angle+.046*Math.sin(.77*time)
   root.rotation.z=.065*Math.sin(phase*Math.PI*2)+.013*Math.sin(time*1.8)
+  if(time-dance<4.4)root.rotation.z+=.095*Math.sin((time-dance)*7.14)
   root.scale.y=1+.004*Math.sin(time*2.3)
   const blink=time%5.1
   for(const e of eyes)e.scale.y=1-.944*Math.exp(-((blink-4.79)**2)/.005)
@@ -127,12 +171,10 @@ function draw(now){
   top.rotation.y=Math.sin(time*1.4)*.24
   contact.rotation.y=root.rotation.y
   contact.scale.setScalar(1+root.position.y*.22)
-  lights.forEach((l,i)=>{
-    const depth=Math.cos(l.userData.angle+root.rotation.y)
-    l.visible=depth>-.2
-    l.material.opacity=T.MathUtils.smoothstep(depth,-.2,.45)*(.73+.4*Math.sin(time*3+i*2.28))
-  })
-  photos?.animate(time);fx.draw(time,dt,scale);renderer.render(scene,camera)
+  closet.animate(time,root.rotation.y)
+  town.update(dt,time)
+  decor.position.y=-.081+.038*Math.max(0,Math.sin(time*1.4))**20
+  photos?.animate(time);fx.draw(time,dt,scale,tray.matches&&(lift>4||left>4));renderer.render(scene,camera)
   requestAnimationFrame(draw)
 }
 requestAnimationFrame(draw)
@@ -140,8 +182,14 @@ $('#save').onclick=()=>{
   const card=document.createElement('canvas')
   card.width=canvas.width;card.height=canvas.height
   const ctx=card.getContext('2d')
+  // Export the full scene even when the mobile wardrobe has shifted the live preview.
+  const view=camera.view,previous=[view.offsetX,view.offsetY,camera.zoom]
+  view.offsetX=0;view.offsetY=centerY;camera.zoom=scale;camera.updateProjectionMatrix()
+  fx.draw(time,0,scale)
   renderer.render(scene,camera)
   for(const c of [sky,canvas,snow])ctx.drawImage(c,0,0,card.width,card.height)
+  view.offsetX=previous[0];view.offsetY=previous[1];camera.zoom=previous[2]
+  camera.updateProjectionMatrix()
   card.toBlob(blob=>{
     if(!blob){notify('无法生成图片，请再试一次');return}
     const link=document.createElement('a')

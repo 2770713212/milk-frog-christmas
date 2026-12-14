@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {group,box,ball,cord} from './model'
+import {group,box,ball,cord} from './shapes'
 const $=s=>document.querySelector(s)
 const slots=[[0,0],[1,-.63],[1,.63],[0,1.1],[0,-1.1],[1,1.88],[1,-1.88],[0,2.13],[0,-2.13],[1,3.14],[0,3.14],[1,0]]
 const size=slots.length
