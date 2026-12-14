@@ -25,13 +25,16 @@ const rings=[
 export function makeFoot(parent,side){
   const pivot=group(parent,side*.71,0,.026)
   pivot.rotation.y=side*.895
+  pivot.userData.foot=side
+  const toeColor=new T.Color(0x432e21)
   const n=128,pos=[],col=[],idx=[]
   rings.forEach(([y,w,heel,toe,shift,c,tips=0],i)=>{
     for(let j=0;j<n;j++){
       const a=j*2*Math.PI/n,u=Math.sin(a),v=Math.cos(a)
       const split=Math.exp(-(((Math.abs(u)-.36)/.102)**2))*tips*Math.max(0,v)
       const z=heel+(toe-heel)*(.5+.5*v)-.181*split
-      const b=new T.Color(c).multiplyScalar(1-.44*split)
+      const b=new T.Color(c).lerp(toeColor,T.MathUtils.smoothstep(z,.275,.773))
+      b.multiplyScalar(1-.44*split)
       col.push(...b.toArray())
       pos.push(u*w+side*shift*.56,y,z+shift*.77)
       if(i){
@@ -45,4 +48,5 @@ export function makeFoot(parent,side){
   g.setAttribute('color',new T.Float32BufferAttribute(col,3))
   g.setIndex(idx);g.computeVertexNormals()
   mesh(pivot,g,new T.MeshStandardMaterial({vertexColors:true,roughness:.78}))
+  return pivot
 }

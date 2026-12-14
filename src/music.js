@@ -1,8 +1,9 @@
+import {asset} from './assets'
 // The recording is loaded on the first button press. Pause preserves the playhead.
 export function setupMusic(button,notify){
   const track=new Audio()
   track.preload='none'
-  track.src=import.meta.env.BASE_URL+'jingle-bells.mp3'
+  track.src=asset('jingle-bells.mp3')
   track.loop=true
   track.volume=.63
   function sync(){

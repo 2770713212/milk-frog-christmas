@@ -28,10 +28,13 @@
         <button id="spin" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 10C5 4 21 5 21 12S4 19 3 14M2 6l1 4 4-.5"/><path d="M12 3v4m0 10v4"/></svg><span>自动旋转</span></button>
         <button id="dress" aria-controls="wardrobe" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="m9 4-6 3-1 6 4 1v7h12v-7l4-1-1-6-6-3a3 3 0 0 1-6 0Z"/><path d="m12 10 .9 2.2 2.1.8-2.1.9L12 16l-.9-2.1L9 13l2.1-.8Z"/></svg>换装</button>
         <button id="add"><svg viewBox="0 0 24 24"><path d="M20 12v6q0 2-2 2H5q-2 0-2-2V6q0-2 2-2h8M3 16l5-5 4 4 3-3 5 5M19 2v7m-3.5-3.5h7"/><circle cx="10" cy="8" r="1"/></svg>挂上照片</button>
+        <button id="share"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="15" rx="3"/><path d="m3 7 9 7 9-7"/></svg><span>送祝福</span></button>
+        <button id="mine" hidden><svg viewBox="0 0 24 24"><path d="M12 2 5 11h3l-5 7h18l-5-7h3ZM12 18v4"/></svg>我的树</button>
         <button id="burst"><svg viewBox="0 0 24 24"><path d="M10 4c1 6 2 7 8 8-6 1-7 2-8 8-1-6-2-7-8-8 6-1 7-2 8-8ZM19 2v6m-3-3h6m-3 11v5m-2.5-2.5h5"/></svg>放烟花</button>
       </div>
-      <small id="help">拖动旋转　·　点头眨眼　·　点手挥手　·　连点肚皮转圈</small>
+      <small id="help">拖动旋转　·　点脚跳舞　·　点右上角礼物接星星</small>
     </footer>
+    <button id="catchStars" hidden aria-label="结束接星星"></button>
     <aside id="wardrobe" aria-label="奶蛙衣橱" hidden>
       <div class="bar">
         <h2>奶蛙衣橱</h2>
@@ -50,6 +53,7 @@
     <p id="rewardHint">找到五个彩蛋，解锁奶蛙的极光冠。</p>
     <ol id="puzzle"></ol>
     <button id="explore">去找找</button>
+    <button id="startStars">✦　玩一局接星星</button>
   </dialog>
   <dialog id="album" aria-labelledby="albumTitle">
     <button class="close" aria-label="关闭">×</button>
@@ -68,13 +72,46 @@
     </div>
     <div class="albumFoot">
       <button id="hang" disabled>选好后一起挂上</button>
-      <p>仅存本机浏览器，不会上传。点相机可保存贺卡。</p>
+      <p>平时只存本机。发送祝福时会包含已挂的照片。</p>
     </div>
   </dialog>
   <dialog id="photo" aria-label="照片预览">
     <button class="close" aria-label="关闭">×</button>
     <img alt="我的照片">
     <div><button id="remove">取下照片</button><button id="locate">在树上查看</button></div>
+  </dialog>
+  <dialog id="post" aria-labelledby="postTitle">
+    <button class="close" aria-label="关闭">×</button>
+    <h2 id="postTitle">寄出圣诞树</h2>
+    <form id="compose">
+      <div class="names">
+        <label>送给<input id="dear" placeholder="最特别的你" maxlength="24"></label>
+        <label>署名<input id="sender" placeholder="奶蛙" maxlength="24"></label>
+      </div>
+      <label>圣诞祝福<textarea id="message" maxlength="240" rows="4" required>愿你推开窗就能看见雪，转过身就能遇见想念的人。圣诞快乐！</textarea></label>
+      <div class="line"><button id="inspire" type="button">✦ 换句祝福</button><span id="length"></span></div>
+      <div id="strip"></div>
+      <p id="privacy"></p>
+      <button class="gold" id="make">生成专属链接</button>
+      <button id="importCard" type="button">打开收到的贺卡文件</button>
+      <input type="file" id="cardFile" accept=".html,.htm" hidden>
+    </form>
+    <section id="result" hidden>
+      <p id="delivery"></p>
+      <input id="giftUrl" readonly aria-label="专属链接">
+      <button class="gold" id="copy">复制链接</button>
+      <div class="line"><button id="previewGift">预览贺卡</button><button id="cardDownload">下载互动贺卡</button><button id="rewrite">再改改</button></div>
+    </section>
+    <div id="feedback" role="status"></div>
+  </dialog>
+  <dialog id="letter" aria-labelledby="letterTitle">
+    <button class="close" aria-label="收起">×</button>
+    <div class="stamp"><img src="./frog.svg" alt=""></div>
+    <h2 id="letterTitle">Merry Christmas</h2>
+    <b id="recipient"></b>
+    <p id="greeting" dir="auto"></p>
+    <div id="signature"></div>
+    <button id="unwrap">点亮圣诞树</button>
   </dialog>
   <script type="module" src="./src/main.js"></script>
 </body>

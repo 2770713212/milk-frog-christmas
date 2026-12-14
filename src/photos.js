@@ -1,4 +1,5 @@
 import './album.css'
+import {asset} from './assets'
 import * as T from 'three'
 import {group,box,ball,cord} from './shapes'
 const $=s=>document.querySelector(s)
@@ -59,7 +60,7 @@ function ornament(root,{id,url}){
   frame.traverse(o=>o.userData.photo=id)
   return {pivot,frame,angle,tex,picture,ready}
 }
-export async function setupPhotos(root,focus,notify){
+export async function setupPhotos(root,focus,notify,shared){
   let db,items=[],active,busy=false
   const album=$('#album'),preview=$('#photo'),choose=$('#choose'),status=$('#status')
   const pending=[],snapshots=['拆到一只蛙','和橘猫自拍','可可加奶盖','雪橇超速了','鹿角缠灯串','泡个橘子汤']
@@ -80,7 +81,7 @@ export async function setupPhotos(root,focus,notify){
     status.textContent='';update()
   }
   snapshots.forEach((title,i)=>{
-    const btn=thumb(import.meta.env.BASE_URL+'snaps/'+i+'.webp',title,()=>toggleSample(i))
+    const btn=thumb(asset('snaps/'+i+'.webp'),title,()=>toggleSample(i))
     btn.querySelector('img').fetchPriority='low'
     sampleButtons.push(btn);$('#snapshots').append(btn)
   })
@@ -138,7 +139,7 @@ export async function setupPhotos(root,focus,notify){
   $('#add').onclick=()=>{status.textContent='';album.showModal();$('.albumBody').scrollTop=0}
   $('#locate').onclick=()=>show(active)
   $('#remove').onclick=async()=>{
-    if(busy)return
+    if(shared||busy)return
     const item=active
     if(db&&item.saved){
       busy=true
@@ -155,7 +156,7 @@ export async function setupPhotos(root,focus,notify){
   }
   choose.onclick=()=>$('#files').click()
   async function stage(files){
-    if(busy||!files.length)return
+    if(shared||busy||!files.length)return
     if(!album.open)album.showModal()
     busy=true;update()
     let invalid=0,overflow=0,index=0
@@ -188,7 +189,7 @@ export async function setupPhotos(root,focus,notify){
           url=c.toDataURL('image/jpeg',.95)
         }catch{failed++;continue}
       }
-      const item={id,url,saved:true}
+      const item={id,url,sample:entry.sample,saved:true}
       try{await transaction(db,id,item)}catch{item.saved=false;unsaved++}
       last=mount(item)
     }
@@ -205,14 +206,23 @@ export async function setupPhotos(root,focus,notify){
   }
   $('#files').onchange=e=>{stage([...e.target.files]);e.target.value=''}
   document.addEventListener('dragover',e=>e.preventDefault())
-  document.addEventListener('drop',e=>{e.preventDefault();if(!preview.open)stage([...e.dataTransfer.files])})
+  document.addEventListener('drop',e=>{e.preventDefault();if(!$('dialog[open]:not(#album)'))stage([...e.dataTransfer.files])})
   busy=true;update()
   try{
-    db=await storage()
-    const records=await transaction(db)
+    if(!shared)db=await storage()
+    const records=shared??await transaction(db)
     for(const item of records)mount(item)
     await Promise.all(items.map(x=>x.ready))
   }catch{notify('照片存储不可用，刷新后可能丢失')}
   busy=false;update()
-  return {open,ready:()=>Promise.all(items.map(x=>x.ready)),animate(t){for(const item of items)item.frame.rotation.z=.091*(item.id%2?-1:1)+.04*Math.sin(1.8*t+item.id)}}
+  if(shared){
+    $('#remove').hidden=true
+    $('#add').hidden=!items.length
+    $('#add').lastChild.textContent='看照片'
+    $('#albumTitle').firstChild.textContent='树上的照片 '
+    for(const el of album.querySelectorAll('#choose,.albumLabel,#snapshots,.albumFoot'))el.hidden=true
+    album.classList.add('visiting')
+    if(items.some(x=>!x.pivot.visible))status.textContent='有照片未能加载，请刷新重试'
+  }
+  return {open,snapshot:()=>items.map(({id,url,sample})=>({id,url,sample})),ready:()=>Promise.all(items.map(x=>x.ready)),animate(t){for(const item of items)item.frame.rotation.z=.091*(item.id%2?-1:1)+.04*Math.sin(1.8*t+item.id)}}
 }

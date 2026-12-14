@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {handGeometry} from './hand'
 import {group,ball,mesh,skin,lit,ink,mat} from './shapes'
 
 const {sin,cos,PI}=Math
@@ -93,11 +94,7 @@ function makeArm(root,s){
   const arm=group(root);arm.userData.arm=s
   const palm=group(arm)
   const brown=0x60472e
-  ball(palm,brown,s*.015,.005,-.01,.141,.151,.119)
-  for(let j=-1;j<=1;j++){
-    ball(palm,brown,s*(-.068+.032*j*j),-.015+j*.088,.087,.12,.054,.069).rotation.z=s*j*.145
-  }
-  ball(palm,brown,-.01*s,.129,.045,.1,.053,.077).rotation.z=s*.42
+  mesh(palm,handGeometry(),brown).scale.x=s
   const segments=32,sides=18
   const g=new T.BufferGeometry(),idx=[],colors=[]
   for(let j=0;j<=segments;j++){
@@ -128,7 +125,7 @@ function makeArm(root,s){
     ])
     const frames=curve.computeFrenetFrames(segments,false)
     for(let j=0;j<=segments;j++){
-      const u=j/segments,center=curve.getPointAt(u),r=.205-.096*u**2
+      const u=j/segments,center=curve.getPointAt(u),r=.205-.107*u**2
       for(let k=0;k<sides;k++){
         const b=k*2*PI/sides
         const point=center.clone().addScaledVector(frames.normals[j],r*cos(b)).addScaledVector(frames.binormals[j],r*sin(b))

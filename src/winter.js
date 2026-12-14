@@ -1,3 +1,4 @@
+import {asset} from './assets'
 const TAU=Math.PI*2,rand=Math.random
 function glow(ctx,x,y,r,c,alpha=1){
   const g=ctx.createRadialGradient(x,y,0,x,y,r)
@@ -39,7 +40,7 @@ export function winter(sky,snow,effects){
   const back=sky.getContext('2d'),front=snow.getContext('2d')
   const plate=document.createElement('canvas'),paint=plate.getContext('2d')
   const sources=['village','portrait'].map(name=>{
-    const img=new Image();img.onload=drawPlate;img.src=import.meta.env.BASE_URL+name+'.webp';return img
+    const img=new Image();img.onload=drawPlate;img.src=asset(name+'.webp');return img
   })
   const flakes=Array.from({length:330},()=>[rand(),rand(),rand()**2,rand()*TAU])
   const sparks=[],flares=[]

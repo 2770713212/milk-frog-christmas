@@ -57,11 +57,11 @@ function previewRenderer(renderer){
     return img
   }
 }
-export function wardrobe(model,renderer,unlocked,notify,change){
+export function wardrobe(model,renderer,unlocked,notify,change,shared){
   const {top,heart,hooks,lights,scarfColor,dress}=model
   const stock=catalogue()
   const panel=$('#wardrobe'),trigger=$('#dress')
-  let state=read(unlocked),ready=false
+  let state=shared??read(unlocked),ready=false
   const options=[],white=new T.Color(0xffffff)
   const charmAt=i=>state.edits[i]??sets[state.charm][(i+Math.floor(i/12))%4]
   function mount(slot,type,id){
@@ -76,7 +76,7 @@ export function wardrobe(model,renderer,unlocked,notify,change){
     hooks.forEach((hook,i)=>mount(hook,'charm',charmAt(i)))
     const group=keys.every(k=>state[k]===state.head)&&!Object.keys(state.edits).length?state.head:-1
     for(const {button,kind,i} of options)button.setAttribute('aria-pressed',(kind==='theme'?group:state[kind])===i)
-    if(save){
+    if(save&&!shared){
       try{localStorage.setItem(storageKey,JSON.stringify(state))}catch{notify('浏览器未能保存装扮，当前预览仍然有效')}
       change()
     }
@@ -138,7 +138,8 @@ export function wardrobe(model,renderer,unlocked,notify,change){
     if(on)$('#shuffle').focus({preventScroll:true})
     else trigger.focus({preventScroll:true})
   }
-  trigger.onclick=()=>toggle(panel.hidden)
+  trigger.hidden=!!shared
+  trigger.onclick=()=>{if(!shared)toggle(panel.hidden)}
   $('#finish').onclick=()=>toggle(false)
   $('#shuffle').onclick=()=>{
     state=preset(0)
@@ -149,11 +150,14 @@ export function wardrobe(model,renderer,unlocked,notify,change){
   window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden&&!$('dialog[open]'))toggle(false)})
   apply(false)
   return {
+    snapshot:()=>structuredClone(state),
     cycle(i){
+      if(shared)return
       state.edits[i]=(charmAt(i)+1)%stock.charm.length
       apply();notify('换上了'+charmNames[charmAt(i)]+' · 再点换下一件')
     },
     unlock(){
+      if(shared)return
       unlocked=true
       if(ready)$('#reward').hidden=false
       choose('head',5)

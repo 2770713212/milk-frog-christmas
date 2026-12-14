@@ -8,10 +8,11 @@ const hints={
 }
 const lines=['愿你喜欢的人，刚好也在想你。','愿你这一年的努力，在春天开花。','愿你常有热乎的饭，和说不完的话。','给你留了第一排，一起看雪吧。','明年第一场雪，我还在这里等你。']
 const storage='milk-frog-discoveries-v1'
-export function discoveries(){
+export function discoveries(visiting){
   const seen=new Set()
-  try{for(const k of JSON.parse(localStorage.getItem(storage)))if(Object.hasOwn(hints,k))seen.add(k)}catch{}
+  if(!visiting)try{for(const k of JSON.parse(localStorage.getItem(storage)))if(Object.hasOwn(hints,k))seen.add(k)}catch{}
   const quest=$('#quest')
+  if(visiting)$('#rewardHint').textContent='找齐五个彩蛋，看一场极光烟花。'
   function refresh(){
     $('#questTitle span').textContent=$('#clues span').textContent=seen.size+'/5'
     $('#puzzle').replaceChildren()
@@ -20,7 +21,8 @@ export function discoveries(){
       li.textContent=seen.has(k)?reveal:hint
       li.classList.toggle('found',seen.has(k));$('#puzzle').append(li)
     }
-    if(seen.size===5)$('#rewardHint').textContent='极光冠已解锁！在衣橱的头饰栏可以随时戴上。'
+    if(visiting&&seen.size===5)$('#rewardHint').textContent="五个彩蛋都找到了！"
+    if(!visiting&&seen.size===5)$('#rewardHint').textContent='极光冠已解锁！在衣橱的头饰栏可以随时戴上。'
   }
   $('#clues').onclick=()=>quest.showModal()
   $('#explore').onclick=$('#quest .close').onclick=()=>quest.close()
@@ -30,7 +32,8 @@ export function discoveries(){
     find(k,closet,notify){
       if(seen.has(k))return
       seen.add(k);refresh()
-      try{localStorage.setItem(storage,JSON.stringify([...seen]))}catch{}
+      if(visiting&&seen.size===5){visiting();return}
+      if(!visiting)try{localStorage.setItem(storage,JSON.stringify([...seen]))}catch{}
       if(seen.size===5){
         closet.unlock()
         notify('五个彩蛋集齐了！奶蛙戴上了极光冠')

@@ -1,0 +1,45 @@
+.falling{width:56px;height:56px;position:absolute;transform:translate(-50%,-50%)!important;padding:3px;filter:drop-shadow(0 0 12px #ffd33c);touch-action:manipulation}
+.falling svg{width:100%;height:100%;fill:#ffc13e;stroke:#fffacc;stroke-width:3;animation:rock 1.4s infinite alternate ease-in-out}
+.falling path+path{fill:none;stroke:#804217;stroke-width:2}
+@keyframes rock{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}
+#share,#startStars{color:#ffe29d}
+#startStars{margin:9px auto 0;font-size:14px;padding:9px}
+#post{width:min(456px,94vw);padding:25px;max-height:92dvh;background:linear-gradient(146deg,#24386a,#131934)}
+#postTitle{padding-right:32px;margin-bottom:13px}
+#post label{display:block;color:#fff2d8;font-size:14px}
+.names,.line{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.names{margin:18px 0 14px}
+#post input,#post textarea{display:block;width:100%;margin:7px 0 0;border-radius:12px;border:1px solid #c8daff45;color:#fff;background:#060d2f59;font:inherit;font-size:16px;line-height:1.65;padding:10px 12px;resize:none;user-select:text}
+#post input::placeholder{color:#a7b3d1}
+#post :is(input,textarea):focus{outline:2px solid #ffdc92}
+#post .line,#feedback,#importCard{font-size:13px;color:#d4dbed}
+#post .line button,#importCard{padding:9px 3px;color:#ffe3a6}
+#feedback:not(:empty){margin-top:12px;color:#ffe3a6;line-height:1.7}
+#strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:5px;padding:3px 0}
+#strip img{width:100%;aspect-ratio:1;object-fit:cover;border:2px solid #ffefd1;border-radius:5px}
+#strip:empty{display:none}
+#privacy{margin:6px 0 12px}
+#post .gold,#unwrap{width:100%;min-height:45px;background:linear-gradient(155deg,#fff2bf,#ffc56f);color:#5b340f;font-weight:700}
+#post .gold:disabled{opacity:.62}
+#post #result>.gold,#importCard{margin:13px auto 0}
+#post #giftUrl{font:14px/1.6 monospace}
+#letter{width:min(404px,91vw);color:#572f27;user-select:text;text-align:left;padding:30px;background:radial-gradient(ellipse at top,#fffbef,#ffedcc);border:6px solid #fff7e5;outline:1px solid #cf9d61;outline-offset:-11px;border-radius:19px;box-shadow:0 14px 70px #030a32a3;overflow-wrap:anywhere}
+#letter::backdrop{background:#08153b50;backdrop-filter:blur(2px)}
+#letter .close{color:#844a40;background:none}
+#letter h2{font:normal 41px/1.25 Vibes,serif;text-align:center;letter-spacing:0;color:#ae2a30;margin:5px 0 18px}
+#letter .stamp{width:57px;margin:auto;transform:rotate(-9deg)}
+#letter img{display:block;width:100%}
+#greeting{font:17px/2 'KaiTi','STKaiti',serif;color:#512f26;white-space:pre-wrap;margin:10px 0 18px}
+#signature{text-align:right;color:#904031}
+#unwrap{margin-top:25px;color:#fff7dc;background:linear-gradient(#ce3b42,#a5172d)}
+.visiting#album #gallery{grid-template-columns:repeat(3,1fr)}
+#catchStars{position:absolute;left:50%;top:12%;transform:translateX(-50%);color:#ffe3a6;padding:10px 18px;background:#11204def;border:1px solid #ffe8a859}
+@media(max-width:740px){
+  footer .dock{gap:0}
+  footer .dock button:is(#add,#dress,#spin,#burst,#share,#mine){flex-direction:column;font-size:12px;gap:3px;padding:0;width:min(17.9vw,79px);height:52px}
+  footer .dock button svg{height:19px;width:19px}
+  #post{padding:20px}
+}
+@media(max-height:510px){
+  footer .dock button:is(#add,#dress,#spin,#burst,#share,#mine){flex-direction:row;height:34px;font-size:12px;padding:0 8px;width:auto}
+}

@@ -118,7 +118,7 @@ function garland(p,lights,i,hooks){
 }
 function frog(p,lights){
   const body=group(p),actor=character(p),hooks=[],dress=skirts(p)
-  for(const side of [-1,1])makeFoot(body,side)
+  const feet=[-1,1].map(side=>makeFoot(p,side))
   for(let i=0;i<3;i++)garland(body,lights,i,hooks)
   const scarfColor=mat(red).clone()
   const scarf=mesh(body,new T.TorusGeometry(1.04,.139,18,96),scarfColor,0,4.47,0)
@@ -148,7 +148,7 @@ function frog(p,lights){
   for(const [y,z,v] of [[5.97,.44,.84],[3.7,2.11,.77]]){
     place(p,new T.PointLight(0xffad38,v,1.94),0,y,z)
   }
-  return {actor,top:actor.top,heart,hooks,dress,scarfColor}
+  return {actor,feet,top:actor.top,heart,hooks,dress,scarfColor}
 }
 export function buildScene(scene){
   const root=group(scene),lights=[],model=frog(root,lights),decor=group(scene)
