@@ -24,7 +24,7 @@ if(!context){
 }
 const renderer=new T.WebGLRenderer({canvas,context,alpha:true,antialias:true})
 const {root,lights,top,eyes,heart,contact}=buildScene(scene)
-let time=0,last=0,yaw=-.17,angle=yaw,zoom=1,scale=1,auto=false,jump=-10,photos
+let time=0,last=0,yaw=-.132,angle=yaw,zoom=1,scale=1,auto=false,jump=-10,photos
 const pointers=new Map()
 function resize(){
   const w=innerWidth,h=innerHeight,ratio=Math.min(devicePixelRatio,2,Math.sqrt(3900000/(w*h)))
@@ -103,7 +103,7 @@ canvas.onpointerup=e=>{
   fx.tap(e.clientX,e.clientY)
 }
 canvas.onwheel=e=>{e.preventDefault();zoom=limit(zoom*Math.exp(-.001*e.deltaY))}
-canvas.ondblclick=()=>focus(.17)
+canvas.ondblclick=()=>focus(.132)
 canvas.onkeydown=e=>{
   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){rotate(false);yaw+=e.key==='ArrowLeft'?-.25:.25}
   if(e.key==='ArrowUp'||e.key==='ArrowDown')zoom=limit(zoom+(e.key==='ArrowUp'?.1:-.1))

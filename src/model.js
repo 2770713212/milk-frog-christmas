@@ -9,7 +9,7 @@ function mat(color,shine=false){
   if(!mats.has(key)) mats.set(key,new T.MeshStandardMaterial({color,roughness:shine?.22:.68,metalness:shine?.32:0}))
   return mats.get(key)
 }
-const green=0xb2e972,ink=0x211927,ivory=0xfff5dc,red=0xe32941,gold=mat(0xffb62e,true)
+const skin=0xffd52b,ink=0x171216,ivory=0xfff5dc,red=0xe32941,gold=mat(0xffb62e,true)
 const luminous=c=>new T.MeshBasicMaterial({color:c})
 const lit=luminous(0xfff6c2)
 function place(p,m,x=0,y=0,z=0){
@@ -91,7 +91,7 @@ const tiers=[
   {r:2.39,y:.82,n:14,color:0x05734d},
   {r:2.02,y:1.9,n:12,color:0x048055},
   {r:1.66,y:2.98,n:10,color:0x119258},
-  {r:1.32,y:4.01,n:9,color:0x73c854}
+  {r:1.32,y:4.01,n:9,color:0x32a965}
 ]
 // A rounded, flared profile with a scalloped lower edge and baked shading under the layer above.
 function skirt(p,{r,y,n,color},i){
@@ -102,7 +102,7 @@ function skirt(p,{r,y,n,color},i){
     for(let k=0;k<=N;k++){
       const a=k/N*turn, wave=cos(n*a+i*.85), f=Math.max(0,1-h)**2
       const d=r*rad+.045*wave*f*rad
-      pos.push(d*sin(a),y+(top?.64:1)*h-f*rad*wave*.083,d*cos(a))
+      pos.push(d*sin(a),y+(top?.439:1)*h-f*rad*wave*.083,d*cos(a))
       const tint=new T.Color(color).multiplyScalar([.18,.19,.28,.56,.88,1,1,1,.95,.63,.22,.16,.25,.5][j]*(1+f*wave*.11))
       col.push(...tint.toArray());uv.push(k/N,j/13)
       if(k<N&&j<profile.length-1){
@@ -159,40 +159,95 @@ function garland(p,lights,i){
     }
   }
 }
+// Rings have independent horizontal and depth radii so the face projects forward
+// in profile. Each row describes y, width radius, depth radius and forward shift.
+function sculpt(parent,rows,colors){
+  const geom=new T.SphereGeometry(1,64,rows.length-1)
+  const pos=geom.attributes.position,tints=[]
+  for(let i=0;i<rows.length;i++){
+    const [y,x,z,offset=0,cx=0]=rows[i]
+    for(let j=0;j<=64;j++){
+      const a=j*turn/64
+      pos.setXYZ(i*65+j,-x*cos(a)+cx,y,z*sin(a)+offset)
+      tints.push(...new T.Color(colors[i]??skin).toArray())
+    }
+  }
+  geom.setAttribute('color',new T.Float32BufferAttribute(tints,3))
+  smooth(geom)
+  mesh(parent,geom,new T.MeshStandardMaterial({vertexColors:true,roughness:.65}))
+}
+function smooth(g){
+  g.computeVertexNormals()
+  const normal=g.attributes.normal
+  for(let i=0;i<normal.count;i+=65){
+    const dir=new T.Vector3().fromBufferAttribute(normal,i)
+      .add(new T.Vector3().fromBufferAttribute(normal,i+64)).normalize()
+    for(const j of [i,i+64])normal.setXYZ(j,dir.x,dir.y,dir.z)
+  }
+}
+function sleeve(parent,s){
+  const path=new T.CatmullRomCurve3([[.79,3.92,.75],[1.025,3.71,1.06],[.916,3.52,1.322],[.604,3.47,1.536],[.33,3.47,1.69]].map(([x,y,z])=>new T.Vector3(x*s,y,z)))
+  const tube=new T.TubeGeometry(path,36,1,24,false),pos=tube.attributes.position
+  const colors=[]
+  for(let j=0;j<=36;j++){
+    const u=j/36,center=path.getPointAt(u)
+    const r=.205-.096*u**2
+    const shade=new T.Color(skin).lerp(new T.Color(0x624831),T.MathUtils.smoothstep(u,.724,.931))
+    for(let k=0;k<=24;k++){
+      const idx=j*25+k
+      const point=new T.Vector3().fromBufferAttribute(pos,idx).sub(center).multiplyScalar(r).add(center)
+      pos.setXYZ(idx,point.x,point.y,point.z);colors.push(...shade.toArray())
+    }
+  }
+  tube.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+  mesh(parent,tube,new T.MeshStandardMaterial({vertexColors:true}))
+  const brown=0x60472e
+  ball(parent,brown,s*.345,3.475,1.68,.141,.151,.119)
+  for(let j=-1;j<=1;j++){
+    ball(parent,brown,s*(.262+.032*j*j),3.455+j*.088,1.777,.12,.054,.069).rotation.z=s*j*.145
+  }
+  ball(parent,brown,s*.32,3.599,1.735,.1,.053,.077).rotation.z=s*.42
+}
 function frog(p,lights){
   const body=group(p),eyes=[]
   for(const s of [-1,1]){
-    ball(body,green,.68*s,.54,0,.309,.67,.35).rotation.z=s*.19
-    ball(body,green,.72*s,.039,.137,.42,.196,.49)
-    for(let j=-1;j<=1;j++)ball(body,green,.74*s+j*.22,-.014,.43+.06*(1-j*j),.167,.127,.247)
+    const leg=group(body,s*.715,0,.09)
+    leg.rotation.y=s*.68
+    sculpt(leg,[[1.21,.36,.365],[.83,.312,.322],[.56,.237,.244],[.32,.167,.176],[.199,.132,.146,.02],[.112,.142,.17,.04],[.071,.171,.2,.05],[0,.187,.21,.074],[-.112,.02,.021,.07]],
+      [0xae6915,0xd1860e,0xf8b91a,0xf9b81e,0xd69718,0x956427,0x835f32,0x79552f,0x5f4329])
+    ball(leg,0x805f39,0,-.012,.139,.207,.131,.344)
+    for(let j=-1;j<=1;j++){
+      const toe=ball(leg,0x876641,.138*j,-.069,.35,.098,.072,.324-j*j*.06)
+      toe.rotation.y=j*.192
+    }
   }
   tiers.forEach((t,i)=>{
     skirt(body,t,i)
     if(i<3)garland(body,lights,i)
   })
-  ball(body,green,0,4.96,0,1.047,.785,.91)
-  ball(body,green,0,4.82,.11,1.092,.499,.906)
-  const scarf=mesh(body,new T.TorusGeometry(1.043,.145,18,96),red,0,4.434,0)
-  scarf.rotation.x=PI/2;scarf.rotation.y=-.053
+  sculpt(body,[
+    [5.771,0,0],[5.766,.116,.096],[5.74,.238,.206],[5.689,.375,.329],
+    [5.61,.503,.44],[5.51,.604,.54,.02],[5.404,.674,.602,.05],
+    [5.314,.71,.639,.07],[5.208,.738,.66,.101],[5.105,.76,.682,.118],
+    [5.01,.778,.705,.141],[4.957,.791,.709,.143],[4.89,.808,.702,.136],
+    [4.79,.84,.681,.108],[4.652,.895,.719,.058],[4.51,.989,.798,.033],
+    [4.356,1.013,.944,.028],[4.1,1.069,1.04,0],[4,0,0]
+  ],[])
+  const scarf=mesh(body,new T.TorusGeometry(1.04,.139,18,96),red,0,4.47,0)
+  scarf.rotation.x=PI/2;scarf.rotation.y=-.032
   for(const s of [-1,1]){
-    ball(body,green,.53*s,5.282,.57,.371,.385,.285)
-    const eye=group(p,.53*s,5.29,.777)
+    const eye=group(p,.449*s,5.236,.61)
     eyes.push(eye)
-    eye.rotation.y=s*.23
-    ball(eye,ink,0,0,0,.268,.278,.157)
-    ball(eye,ivory,0,0,.025,.244,.254,.165)
-    ball(eye,ink,-.012,-.006,.156,.149,.159,.069)
-    ball(eye,lit,-.053,.056,.222,.039)
-    ball(body,0xff9990,.747*s,4.895,.764,.15,.071,.042).rotation.y=s*.65
-    const arm=ball(body,green,.735*s,3.56,1.212,.555,.182,.202)
-    arm.rotation.y=s*.74;arm.rotation.z=s*.26
-    ball(body,green,s*.35,3.47,1.635,.19,.18,.14)
-    for(let j=-1;j<=1;j++){
-      ball(body,green,s*(.265+.029*j*j),3.47+j*.102,1.765,.127,.063,.093).rotation.z=s*j*.12
-    }
+    eye.rotation.y=s*.58
+    eye.rotation.x=-.12
+    ball(eye,0xb8801a,0,0,0,.196,.213,.087)
+    ball(eye,0x83c343,0,0,.015,.192,.204,.108)
+    ball(eye,mat(ink,true),-.015*s,.001,.093,.104,.114,.059)
+    ball(eye,lit,-.045,.048,.147,.018)
+    sleeve(body,s)
   }
-  cord(body,ink,.028,[[-.25,4.979,.97],[-.12,4.986,.989],[0,4.99,.998],[.12,4.986,.989],[.25,4.979,.97]])
-  bow(body,.705,4.417,1.01,1.34).rotation.y=.61
+  cord(body,0x582d15,.012,[[-.302,4.991,.791],[-.207,4.963,.827],[0,4.946,.853],[.207,4.963,.827],[.302,4.991,.791]])
+  bow(body,.705,4.429,1.01,1.29).rotation.y=.61
   // Small embroidered stars and snow specks between the swags.
   for(let i=0;i<3;i++){
     const {y,r}=tiers[i],count=24-i*4
@@ -214,7 +269,7 @@ function frog(p,lights){
   batch(body)
   const top=star(p,0,6.112,0,.522),heart=star(p,0,3.57,1.654,.383)
   top.rotation.z=-.12;heart.rotation.z=.13
-  for(const [y,z,v] of [[5.97,.44,1.45],[3.7,2.11,1.18]]){
+  for(const [y,z,v] of [[5.97,.44,.84],[3.7,2.11,.77]]){
     place(p,new T.PointLight(0xffad38,v,1.94),0,y,z)
   }
   return {eyes,top,heart}
@@ -261,7 +316,7 @@ export function buildScene(scene){
   candy(decor,2.79,.39,-.44,-.31)
   candy(decor,-2.55,.36,-.35,.36).scale.x=-1
   batch(decor);decor.position.y=-.081
-  scene.add(new T.HemisphereLight(0xfff5fa,0xbac3ff,1.15))
+  scene.add(new T.HemisphereLight(0xfff5fa,0xbac3ff,1.23))
   place(scene,new T.DirectionalLight(0xffe4bd,2.06),-4,7,4)
   place(scene,new T.DirectionalLight(0xc2daff,3.04),4,5,-4)
   place(scene,new T.DirectionalLight(0xffedbe,2.04),-4,2,-3)

@@ -27,4 +27,4 @@
 
 ## 素材
 
-奶蛙造型根据参考图重新建模，非官方同人作品，原形象权利归其权利人所有。雪景用内置图像生成工具制作。字体 [Great Vibes](https://github.com/google/fonts/tree/main/ofl/greatvibes) 采用 SIL OFL 1.1，见 [OFL.txt](public/OFL.txt)。Three.js 的 MIT 许可见 [three-LICENSE.txt](public/three-LICENSE.txt)。
+奶蛙造型结合圣诞树手绘图和黄色奶蛙三视图重新建模，非官方同人作品，原形象权利归其权利人所有。雪景用内置图像生成工具制作。字体 [Great Vibes](https://github.com/google/fonts/tree/main/ofl/greatvibes) 采用 SIL OFL 1.1，见 [OFL.txt](public/OFL.txt)。Three.js 的 MIT 许可见 [three-LICENSE.txt](public/three-LICENSE.txt)。
