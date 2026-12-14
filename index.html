@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101e51">
+  <title>奶蛙圣诞树 · Merry Christmas</title>
+  <link rel="icon" href="./frog.svg">
+  <link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+  <main>
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <canvas id="tree" tabindex="0" aria-label="奶蛙圣诞树，可左右拖动旋转，滚轮或双指缩放，也可以使用方向键"></canvas>
+    <canvas id="snow" aria-hidden="true"></canvas>
+    <header>
+      <h1><img src="./frog.svg" alt="">奶蛙圣诞树</h1>
+      <nav aria-label="场景设置">
+        <button id="music" title="播放音乐" aria-label="播放音乐" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 17V5l11-2v12M9 9l11-2"/><ellipse cx="6" cy="17.5" rx="3" ry="2.5"/><ellipse cx="17" cy="15.5" rx="3" ry="2.5"/><path class="off" d="M3 3l18 18"/></svg></button>
+        <button id="save" title="保存圣诞贺卡" aria-label="保存圣诞贺卡"><svg viewBox="0 0 24 24"><path d="M3 8q0-2 2-2h3l1.5-2h5L16 6h3q2 0 2 2v10q0 2-2 2H5q-2 0-2-2Z"/><circle cx="12" cy="12.5" r="4"/></svg></button>
+        <button id="full" title="全屏" aria-label="全屏"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></svg></button>
+      </nav>
+    </header>
+
+    <footer>
+      <div class="dock">
+        <button id="spin" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 10C5 4 21 5 21 12S4 19 3 14M2 6l1 4 4-.5"/><path d="M12 3v4m0 10v4"/></svg><span>自动旋转</span></button>
+        <button id="add"><svg viewBox="0 0 24 24"><path d="M20 12v6q0 2-2 2H5q-2 0-2-2V6q0-2 2-2h8M3 16l5-5 4 4 3-3 5 5M19 2v7m-3.5-3.5h7"/><circle cx="10" cy="8" r="1"/></svg>挂上照片</button>
+        <button id="burst"><svg viewBox="0 0 24 24"><path d="M10 4c1 6 2 7 8 8-6 1-7 2-8 8-1-6-2-7-8-8 6-1 7-2 8-8ZM19 2v6m-3-3h6m-3 11v5m-2.5-2.5h5"/></svg>放烟花</button>
+      </div>
+      <small id="help">拖动旋转　·　滚轮缩放　·　点击奶蛙互动</small>
+    </footer>
+    <div id="toast" role="status"></div>
+  </main>
+  <dialog id="album" aria-labelledby="albumTitle">
+    <button class="close" aria-label="关闭">×</button>
+    <h2 id="albumTitle">照片挂件 <span id="count"></span></h2>
+    <p>照片只保存在这个浏览器里，不会上传。<br>想分享这棵树，可以用右上角的相机保存贺卡。</p>
+    <div id="gallery"></div>
+    <input type="file" id="files" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" multiple hidden>
+    <button id="choose">＋　选择照片</button>
+    <div id="status" role="status"></div>
+  </dialog>
+  <dialog id="photo" aria-label="照片预览">
+    <button class="close" aria-label="关闭">×</button>
+    <img alt="我的照片">
+    <div><button id="remove">取下照片</button><button id="locate">在树上查看</button></div>
+  </dialog>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
