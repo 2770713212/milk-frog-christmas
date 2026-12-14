@@ -6,13 +6,13 @@
   <meta name="theme-color" content="#101e51">
   <title>奶蛙圣诞树 · Merry Christmas</title>
   <link rel="icon" href="./frog.svg">
-  <script type="module" crossorigin src="./assets/index-CYrb7ipr.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-DbPQZnJt.css">
+  <script type="module" crossorigin src="./assets/index-CZj-m1Nt.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-C0ToYBzu.css">
 </head>
 <body>
   <main>
     <canvas id="sky" aria-hidden="true"></canvas>
-    <canvas id="tree" tabindex="0" aria-label="奶蛙圣诞树，可左右拖动旋转，滚轮或双指缩放，也可以使用方向键"></canvas>
+    <canvas id="tree" tabindex="0" aria-label="奶蛙圣诞树，可左右拖动旋转，双指缩放，也可以使用方向键"></canvas>
     <canvas id="snow" aria-hidden="true"></canvas>
     <header>
       <h1><img src="./frog.svg" alt="">奶蛙圣诞树</h1>
@@ -31,7 +31,7 @@
         <button id="add"><svg viewBox="0 0 24 24"><path d="M20 12v6q0 2-2 2H5q-2 0-2-2V6q0-2 2-2h8M3 16l5-5 4 4 3-3 5 5M19 2v7m-3.5-3.5h7"/><circle cx="10" cy="8" r="1"/></svg>挂上照片</button>
         <button id="burst"><svg viewBox="0 0 24 24"><path d="M10 4c1 6 2 7 8 8-6 1-7 2-8 8-1-6-2-7-8-8 6-1 7-2 8-8ZM19 2v6m-3-3h6m-3 11v5m-2.5-2.5h5"/></svg>放烟花</button>
       </div>
-      <small id="help">拖动旋转　·　滚轮缩放　·　点击奶蛙互动</small>
+      <small id="help">拖动旋转　·　点头眨眼　·　点手挥手　·　连点肚皮转圈</small>
     </footer>
     <aside id="wardrobe" aria-label="奶蛙衣橱" hidden>
       <div class="bar">
@@ -55,11 +55,22 @@
   <dialog id="album" aria-labelledby="albumTitle">
     <button class="close" aria-label="关闭">×</button>
     <h2 id="albumTitle">照片挂件 <span id="count"></span></h2>
-    <p>照片只保存在这个浏览器里，不会上传。<br>想分享这棵树，可以用右上角的相机保存贺卡。</p>
-    <div id="gallery"></div>
-    <input type="file" id="files" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" multiple hidden>
-    <button id="choose">＋　选择照片</button>
-    <div id="status" role="status"></div>
+    <div class="albumBody">
+      <div id="gallery"></div>
+      <input type="file" id="files" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" multiple hidden>
+      <button id="choose"><svg viewBox="0 0 24 24"><path d="M4 14v5q0 2 2 2h12q2 0 2-2v-5M12 3v13m-5-8 5-5 5 5"/></svg><span>批量选择照片</span></button>
+      <section id="queue" hidden>
+        <div class="albumLabel"><b>待挂照片 <span id="queueCount"></span></b><button id="clearQueue">清空待选</button></div>
+        <div id="pending"></div>
+      </section>
+      <div class="albumLabel"><b>奶蛙的冬日相册</b><button id="allSnaps">全部选中</button></div>
+      <div id="snapshots"></div>
+      <div id="status" role="status"></div>
+    </div>
+    <div class="albumFoot">
+      <button id="hang" disabled>选好后一起挂上</button>
+      <p>仅存本机浏览器，不会上传。点相机可保存贺卡。</p>
+    </div>
   </dialog>
   <dialog id="photo" aria-label="照片预览">
     <button class="close" aria-label="关闭">×</button>

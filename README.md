@@ -13,9 +13,10 @@
 
 ## 怎么玩
 
-- 拖动旋转，滚轮或双指缩放。双击恢复初始视角。键盘聚焦场景后也可以使用方向键和 Home。
-- 点击奶蛙让它跳起来。右上角的音符可以播放音乐盒版《铃儿响叮当》。
-- 点击「挂上照片」选择图片，也可以将图片拖到网页上。支持 JPEG、PNG、WebP、AVIF 和 GIF 静态首帧，最多 12 张。点击相框或相册缩略图可以预览、定位或取下照片。
+- 左右拖动旋转，触屏可用双指缩放。双击空白处恢复初始视角。键盘聚焦场景后可用左右键转动、上下键缩放，按 Home 复位。
+- 点头会歪头眨眼，点左手或右手会挥手，点肚皮会跳起来，快速点两次肚皮可以转圈。移动鼠标时，奶蛙会朝光标看。
+- 点击右上角的音符播放《铃儿响叮当》。这段约 87 秒的器乐编曲包含前奏、两遍主歌与副歌、转调间奏和尾奏。再次点击可以暂停、续播。
+- 打开「挂上照片」，批量选择或拖入图片，也能混选六张奶蛙趣味照。点缩略图的 × 移出待选，确认数量后点底部按钮一起挂上。支持 JPEG、PNG、WebP、AVIF 和 GIF 静态首帧，最多 12 张。点击相框或相册缩略图可以预览、定位或取下照片。
 - 图片在本地缩小到长边不超过 1440 像素，转成 JPEG，保存在当前浏览器的 IndexedDB。网页不会上传照片。换浏览器、清理网站数据或结束无痕会话后，照片可能不可用。
 - 网址只打开场景。分享自己的装饰效果，请发送相机导出的 PNG 贺卡。
 
@@ -25,14 +26,16 @@
 
 | 文件 | 用途 |
 | --- | --- |
-| src/model.js、src/feet.js | 奶蛙、脚掌、树裙、灯串与挂点 |
+| src/model.js、src/feet.js | 脚掌、树裙、灯串与挂点 |
+| src/character.js | 头部曲面、视线、眨眼和挥手动画 |
 | src/shapes.js、src/trinkets.js | 共享几何体与装饰品模型 |
 | src/wardrobe.js、src/wardrobe.css | 衣橱界面、模型缩略图与搭配存储 |
 | src/village.js、src/secrets.js | 雪地小景、互动动画和寻宝进度 |
 | src/main.js | 摄像机、鼠标和触控、动画及贺卡导出 |
-| src/photos.js | 本地相册、挂件、图片缩放与存储 |
+| src/photos.js、src/album.css | 本地相册、批量预览、挂件与图片存储 |
 | src/winter.js | 雪景、贺词、流星与烟花 |
-| src/music.js | Web Audio 合成音乐 |
+| src/music.js、public/jingle-bells.mp3 | 音乐按需加载、暂停和循环 |
+| tools/render_music.py | 生成立体声配乐的乐谱与合成程序。重新制作时，在项目根目录用装有 NumPy 的 Python 运行该脚本，需要 FFmpeg。播放和网页构建无需 Python。 |
 | index.html、src/style.css | 页面和响应式布局 |
 
 ## 设计参考
@@ -41,4 +44,4 @@
 
 ## 素材
 
-奶蛙造型结合圣诞树手绘图和黄色奶蛙三视图重新建模，非官方同人作品，原形象权利归其权利人所有。雪景用内置图像生成工具制作。字体 [Great Vibes](https://github.com/google/fonts/tree/main/ofl/greatvibes) 采用 SIL OFL 1.1，见 [OFL.txt](public/OFL.txt)。Three.js 的 MIT 许可见 [three-LICENSE.txt](public/three-LICENSE.txt)。
+奶蛙造型结合圣诞树手绘图和黄色奶蛙三视图重新建模，非官方同人作品，原形象权利归其权利人所有。雪景与六张冬日趣味照用内置图像生成工具制作。配乐以《Jingle Bells》为旋律，用程序合成。字体 [Great Vibes](https://github.com/google/fonts/tree/main/ofl/greatvibes) 采用 SIL OFL 1.1，见 [OFL.txt](public/OFL.txt)。Three.js 的 MIT 许可见 [three-LICENSE.txt](public/three-LICENSE.txt)。

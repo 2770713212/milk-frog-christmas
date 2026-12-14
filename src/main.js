@@ -5,7 +5,7 @@ import {discoveries,surprise} from './secrets'
 import {buildScene} from './model'
 import {winter} from './winter'
 import {setupPhotos} from './photos'
-import {toggleMusic} from './music'
+import {setupMusic} from './music'
 const $=s=>document.querySelector(s)
 const canvas=$('#tree'),sky=$('#sky'),snow=$('#snow'),spin=$('#spin')
 let toastTimer
@@ -26,11 +26,12 @@ if(!context){
   throw new Error('WebGL2 unavailable')
 }
 const renderer=new T.WebGLRenderer({canvas,context,alpha:true,antialias:true})
-const model=buildScene(scene),{root,top,eyes,heart,contact,decor}=model
+const model=buildScene(scene),{root,actor,heart,contact,decor}=model
 const town=village(scene),quest=discoveries()
 let time=0,last=0,yaw=-.132,angle=yaw,zoom=1,scale=1,auto=false,jump=-10,photos
 const closet=wardrobe(model,renderer,quest.unlocked,notify,()=>{jump=time})
 const pointers=new Map()
+let twirl=-8,lastAction=-8
 let targetLift=0,targetLeft=0,lift=0,left=0,dance=-20,centerY=0
 const tray=matchMedia('(max-width:1100px),(max-height:760px)')
 function frameOutfit(){
@@ -56,7 +57,7 @@ function resize(){
   camera.updateProjectionMatrix()
 }
 resize();window.addEventListener('resize',resize)
-if(matchMedia('(pointer:coarse)').matches)$('#help').textContent='滑动旋转　·　双指缩放　·　轻触奶蛙互动'
+if(matchMedia('(pointer:coarse)').matches)$('#help').textContent='滑动旋转 · 点头眨眼 · 点手挥手 · 点肚皮跳跃'
 function rotate(on){
   auto=on;spin.setAttribute('aria-pressed',on)
   spin.querySelector('span').textContent=on?'暂停旋转':'自动旋转'
@@ -66,13 +67,10 @@ function focus(a){
   yaw+=Math.atan2(Math.sin(-a-yaw),Math.cos(-a-yaw));zoom=1
   jump=time
 }
-setupPhotos(root,focus,notify).then(p=>photos=p)
+const albumReady=setupPhotos(root,focus,notify).then(p=>photos=p)
 spin.onclick=()=>rotate(!auto)
 $('#burst').onclick=()=>{jump=time;fx.fireworks()}
-$('#music').onclick=e=>{
-  const b=e.currentTarget,on=toggleMusic()
-  b.setAttribute('aria-pressed',on);b.ariaLabel=b.title=on?'关闭音乐':'播放音乐'
-}
+setupMusic($('#music'),notify)
 const full=$('#full')
 if(!document.fullscreenEnabled)full.style.display='none'
 full.onclick=async()=>{
@@ -98,7 +96,10 @@ canvas.onpointerdown=e=>{
 }
 canvas.onpointermove=e=>{
   const prev=pointers.get(e.pointerId)
-  if(!prev)return
+  if(!prev){
+    if(e.pointerType==='mouse')actor.gaze(e.clientX/innerWidth*2-1,e.clientY/innerHeight*2-1)
+    return
+  }
   const dx=e.clientX-prev.x,dy=e.clientY-prev.y
   if(!moved&&Math.hypot(dx,dy)<4)return
   moved=true
@@ -107,6 +108,7 @@ canvas.onpointermove=e=>{
   if(d)zoom=limit(zoom*pinch()/d)
   else{rotate(false);yaw+=dx*5/Math.min(innerWidth,innerHeight)}
 }
+canvas.onpointerleave=()=>actor.gaze(0,0)
 canvas.onpointercancel=e=>pointers.delete(e.pointerId)
 function pick(x,y){
   const ray=new T.Raycaster()
@@ -117,7 +119,8 @@ function pick(x,y){
     return true
   })
   for(let o=hit?.object;o;o=o.parent){
-    const {photo,secret,charm}=o.userData
+    const {photo,secret,charm,arm,face}=o.userData
+    if(arm||face)return {arm,face}
     if(photo!=null)return {photo}
     if(secret)return {secret}
     if(charm!=null)return {charm}
@@ -131,7 +134,14 @@ canvas.onpointerup=e=>{
   const hit=pick(e.clientX,e.clientY)
   if(hit.photo!=null){photos?.open(hit.photo);return}
   if(hit.charm!=null){rotate(false);closet.cycle(hit.charm)}
-  if(hit.frog)jump=time
+  if(hit.face||hit.arm){
+    rotate(false)
+    actor.tap(hit,time)
+  }
+  if(hit.frog){
+    if(time-lastAction<1.8)twirl=time
+    jump=time;lastAction=time
+  }
   if(hit.secret){
     if(hit.secret==='wish'){dance=time;jump=time}
     effects.trigger(hit.secret,time,e.clientX,e.clientY)
@@ -140,8 +150,9 @@ canvas.onpointerup=e=>{
   }
   fx.tap(e.clientX,e.clientY)
 }
-canvas.onwheel=e=>{e.preventDefault();zoom=limit(zoom*Math.exp(-.001*e.deltaY))}
-canvas.ondblclick=()=>focus(.132)
+canvas.ondblclick=e=>{
+  if(!Object.keys(pick(e.clientX,e.clientY)).length)focus(.132)
+}
 canvas.onkeydown=e=>{
   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){rotate(false);yaw+=e.key==='ArrowLeft'?-.25:.25}
   if(e.key==='ArrowUp'||e.key==='ArrowDown')zoom=limit(zoom+(e.key==='ArrowUp'?.1:-.1))
@@ -159,16 +170,19 @@ function draw(now){
   view.offsetY=centerY+lift
   view.offsetX=left
   camera.zoom=scale*(1-lift/Math.max(700,innerHeight));camera.updateProjectionMatrix()
-  const phase=Math.min((time-jump)/.69,1)
-  root.position.y=(innerHeight<510?.23:.48)*Math.sin(Math.PI*phase)
-  root.rotation.y=angle+.046*Math.sin(.77*time)
+  const phase=Math.min((time-jump)/.83,1)
+  const air=T.MathUtils.clamp((phase-.13)/.71,0,1)
+  const squash=Math.exp(-((phase-.098)**2)/.0035)+.65*Math.exp(-((phase-.88)**2)/.0028)
+  root.position.y=(innerHeight<510?.19:.37)*4*air*(1-air)
+  root.rotation.y=angle+.046*Math.sin(.77*time)+Math.PI*2*T.MathUtils.smootherstep(time-twirl,0,1.16)
   root.rotation.z=.065*Math.sin(phase*Math.PI*2)+.013*Math.sin(time*1.8)
   if(time-dance<4.4)root.rotation.z+=.095*Math.sin((time-dance)*7.14)
-  root.scale.y=1+.004*Math.sin(time*2.3)
-  const blink=time%5.1
-  for(const e of eyes)e.scale.y=1-.944*Math.exp(-((blink-4.79)**2)/.005)
-  heart.rotation.z=.12*Math.cos(time*2.4)
-  top.rotation.y=Math.sin(time*1.4)*.24
+  root.scale.y=1+.004*Math.sin(time*2.3)-.049*squash
+  root.scale.x=root.scale.z=1+.023*squash
+  const wave=actor.animate(time,dt,root.rotation.y)
+  root.rotation.z+=.038*wave
+  heart.position.x=-.073*wave
+  heart.rotation.z=.12*Math.cos(time*2.4)-.18*wave
   contact.rotation.y=root.rotation.y
   contact.scale.setScalar(1+root.position.y*.22)
   closet.animate(time,root.rotation.y)
@@ -178,7 +192,9 @@ function draw(now){
   requestAnimationFrame(draw)
 }
 requestAnimationFrame(draw)
-$('#save').onclick=()=>{
+$('#save').onclick=async()=>{
+  await albumReady
+  await photos.ready()
   const card=document.createElement('canvas')
   card.width=canvas.width;card.height=canvas.height
   const ctx=card.getContext('2d')

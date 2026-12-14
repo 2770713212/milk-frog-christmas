@@ -1,0 +1,37 @@
+#album{width:min(468px,94vw);max-height:min(90dvh,780px);padding:22px 22px 0;overflow:hidden;box-shadow:0 26px 90px #04081888;background:linear-gradient(150deg,#263961f7,#111937f7)}
+#album[open]{display:flex;flex-direction:column}
+#albumTitle{margin:0 36px 17px 2px}
+#album #count{font-size:13px;letter-spacing:0}
+.albumBody{min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#ffffff32 transparent;padding:2px;margin:0 -2px;overscroll-behavior:contain}
+#album #gallery{grid-template-columns:repeat(6,1fr);gap:6px}
+#album #gallery:not(:empty){margin-bottom:14px}
+#album #gallery button{border-width:2px;border-radius:6px}
+#album #choose{background:#abc3ff10;color:#e9f1ff;margin:0;height:54px;border-radius:14px;border:1px dashed #afcfff96;box-shadow:none;font-size:14px}
+#album #choose:hover{background-color:#abc3ff28;transform:none}
+.albumLabel{display:flex;align-items:center;justify-content:space-between;margin:14px 0 7px;font-size:14px;letter-spacing:.5px}
+.albumLabel button{font-size:13px;color:#ffe2a0;padding:7px}
+#snapshots,#pending{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+#pending{grid-template-columns:repeat(6,1fr);gap:6px}
+#pending button,#snapshots button{position:relative;aspect-ratio:1;border-radius:13px;overflow:hidden;padding:0;border:2px solid transparent}
+#pending button{border-radius:8px}
+#pending button img,#snapshots button img{width:100%;height:100%;object-fit:cover}
+#pending button::after,#snapshots button::after{content:'+';position:absolute;right:5px;top:5px;background:#08132993;border-radius:50%;width:21px;height:21px;font:18px/21px system-ui;color:white}
+#pending button::after{content:'×';top:1px;right:1px;font-size:15px;height:18px;width:18px;line-height:16px}
+#snapshots button[aria-pressed=true]{border-color:#ffda84}
+#snapshots button[aria-pressed=true]::after{content:'✓';background:#ffda84;color:#382709;font-size:14px;font-weight:bold}
+#album button:disabled{opacity:.51;cursor:default}
+#album button:focus-visible{outline-offset:-3px}
+.albumFoot{padding:17px 0 15px}
+#hang{width:100%;height:46px;font-weight:bold;background:linear-gradient(150deg,#fff0b2,#ffca77);color:#51350f}
+#album .albumFoot p{margin:10px 0 0;text-align:center;font-size:12px;line-height:1.45}
+@media(max-width:430px),(max-height:620px){
+ #album{padding:16px 15px 0}
+ #albumTitle{font-size:18px;margin-bottom:12px}
+ #album .close{top:9px}
+ #snapshots{gap:6px}
+ .albumLabel{margin-top:7px}
+ .albumFoot{padding:12px 0}
+ #album #choose,#hang{height:43px;font-size:13px}
+ #album .albumFoot p{font-size:11px}
+}
+@media(max-height:520px) and (orientation:landscape){#snapshots{grid-template-columns:repeat(6,1fr)}#album .albumFoot p{display:none}}
